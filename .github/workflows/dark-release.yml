@@ -33,8 +33,13 @@ jobs:
         run: |
           cd dist
           sha256sum -- * > SHA256SUMS.txt
-          gh release create "$TAG" ./* \
-            --repo "$GITHUB_REPOSITORY" \
-            --verify-tag \
-            --title "Transmission Remote GUI $TAG" \
-            --notes-file ../.github/dark-release-notes.md
+          title="Transmission Remote GUI $TAG"
+          notes=../.github/dark-release-notes.md
+          # The release already exists when the tag was created on the GitHub releases page.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$title" --notes-file "$notes"
+          else
+            gh release create "$TAG" ./* --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$title" --notes-file "$notes"
+          fi
