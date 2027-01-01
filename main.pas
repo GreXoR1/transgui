@@ -739,7 +739,7 @@ type
     FVSplitterDragHeight: integer;
     FVSplitterDragY: integer;
 
-    function CreateScaledImages(ASize: integer): TImageList;
+    function CreateScaledImages(ABaseImages: TImageList; ASize: integer): TImageList;
     procedure BuildScaledImages;
     procedure ApplyIconLayout;
 
@@ -1578,13 +1578,14 @@ end;
 
 { TMainForm }
 
-function TMainForm.CreateScaledImages(ASize: integer): TImageList;
+function TMainForm.CreateScaledImages(ABaseImages: TImageList; ASize: integer): TImageList;
 var
-  Ico: TIcon;
+  Bmp: TBitmap;
   IconCount, i: integer;
   SourceImages: TImageList;
 begin
-  // Both source lists must keep the same semantic meaning at each shared index.
+  // ImageList32 holds only the toolbar icons, its other entries are empty.
+  // ABaseImages is the preferred source, the other list only extends it.
   IconCount:=ImageList16.Count;
   if ImageList32.Count > IconCount then
     IconCount:=ImageList32.Count;
@@ -1598,21 +1599,22 @@ begin
     Result.Scaled:=False;
     Result.Width:=ASize;
     Result.Height:=ASize;
-    Ico:=TIcon.Create;
-    try
-      for i:=0 to IconCount - 1 do begin
-        if (ASize > ImageList16.Width) and (i < ImageList32.Count) then
-          SourceImages:=ImageList32
-        else if i < ImageList16.Count then
-          SourceImages:=ImageList16
-        else
-          SourceImages:=ImageList32;
-        SourceImages.GetIcon(i, Ico);
-        if Result.AddIcon(Ico) <> i then
+    for i:=0 to IconCount - 1 do begin
+      if i < ABaseImages.Count then
+        SourceImages:=ABaseImages
+      else if i < ImageList16.Count then
+        SourceImages:=ImageList16
+      else
+        SourceImages:=ImageList32;
+      // Use a bitmap instead of an icon to keep the alpha channel.
+      Bmp:=TBitmap.Create;
+      try
+        SourceImages.GetBitmap(i, Bmp);
+        if Result.Add(Bmp, nil) <> i then
           raise Exception.CreateFmt('Unable to add scaled icon %d.', [i]);
+      finally
+        Bmp.Free;
       end;
-    finally
-      Ico.Free;
     end;
   except
     FreeAndNil(Result);
@@ -1630,8 +1632,8 @@ begin
 
   NormalSize:=ScaleInt(ImageList16.Width);
   BigSize:=ScaleInt(ImageList32.Width);
-  if (NormalSize = ImageList16.Width) and
-     (BigSize = ImageList32.Width) then begin
+  // Small scale factors would only blur the icons, so keep the original ones.
+  if NormalSize*2 < ImageList16.Width*3 then begin
     FNormalImages:=ImageList16;
     FBigImages:=ImageList32;
     exit;
@@ -1641,8 +1643,8 @@ begin
   NormalImages:=nil;
   try
     try
-      NormalImages:=CreateScaledImages(NormalSize);
-      BigImages:=CreateScaledImages(BigSize);
+      NormalImages:=CreateScaledImages(ImageList16, NormalSize);
+      BigImages:=CreateScaledImages(ImageList32, BigSize);
       FNormalImages:=NormalImages;
       FBigImages:=BigImages;
       NormalImages:=nil;
