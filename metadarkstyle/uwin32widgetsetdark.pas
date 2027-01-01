@@ -2472,7 +2472,7 @@ begin
     if Assigned(pfCallback) or (cButtons = 0) or (dwCommonButtons <> 0) or
        (cRadioButtons <> 0) or (pszVerificationText <> nil) or (pszFooter <> nil) or
        (pszMainInstruction <> nil) or (pszExpandedInformation <> nil) then
-      Exit(CommCtrl.TaskDialogIndirect(pTaskConfig, pnButton, pnRadioButton, pfVerificationFlagChecked));
+      Exit(CommCtrl.TaskDialogIndirect(CommCtrl.PTASKDIALOGCONFIG(pTaskConfig), pnButton, pnRadioButton, pfVerificationFlagChecked));
 
     if (pszMainIcon = TD_INFORMATION_ICON) then
       DlgType:= idDialogInfo
