@@ -195,7 +195,7 @@
     <PathDelim Value="\"/>
     <SearchPaths>
       <IncludeFiles Value="synapse\source\lib"/>
-      <OtherUnitFiles Value="synapse\source\lib"/>
+      <OtherUnitFiles Value="synapse\source\lib;metadarkstyle"/>
       <UnitOutputDirectory Value="units"/>
     </SearchPaths>
     <Parsing>

@@ -54,6 +54,7 @@ type
 
 procedure AutoSizeForm(Form: TCustomForm);
 function ScaleInt(i: integer): integer;
+function GetLinkColor: TColor;
 
 var
   IntfScale: integer = 100;
@@ -68,6 +69,17 @@ var
 function ScaleInt(i: integer): integer;
 begin
   Result:=i*ScaleMultiplier div ScaleDivider;
+end;
+
+function GetLinkColor: TColor;
+var
+  c: TColor;
+begin
+  c:=ColorToRGB(clWindow);
+  if (c and $FF) + ((c shr 8) and $FF) + ((c shr 16) and $FF) < 384 then
+    Result:=RGBToColor(96, 176, 255) // clBlue is unreadable on a dark background
+  else
+    Result:=clBlue;
 end;
 
 type THackControl = class(TWinControl) end;

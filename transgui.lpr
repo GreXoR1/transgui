@@ -40,6 +40,9 @@ uses
   {$endif}
 {$endif}
   Interfaces, // this includes the LCL widgetset
+{$ifdef windows}
+  uDarkStyleParams, uDarkStyleSchemes, uMetaDarkStyle,
+{$endif}
   Forms
   { you can add units after this }, BaseForm, Main, rpc, AddTorrent,
   ConnOptions, varlist, TorrProps, DaemonOptions, About, IpResolver, download,
@@ -54,6 +57,12 @@ begin
 //Application.Scaled:=True; //travis doesnt compile
 
   if not CheckAppParams then exit;
+
+{$ifdef windows}
+  // Must run before any form is created. Needs Windows 10 1809 or later,
+  // older versions keep the standard colors.
+  ApplyMetaDarkStyle(DefaultDark, pamForceDark);
+{$endif}
 
   Application.Initialize;
   Application.CreateForm(TMainForm, MainForm);

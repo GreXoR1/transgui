@@ -7264,7 +7264,7 @@ begin
     if not Assigned(txComment.OnClick) then begin
       txComment.OnClick:=@UrlLabelClick;
       txComment.Cursor:=crHandPoint;
-      txComment.Font.Color:=clBlue;
+      txComment.Font.Color:=GetLinkColor;
       txComment.Font.Style:=[fsUnderline];
     end;
   end

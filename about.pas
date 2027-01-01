@@ -249,6 +249,7 @@ begin
   bidiMode := GetBiDi();
   txAppName.Font.Size:=Font.Size + 2;
   txHomePage.Font.Size:=Font.Size;
+  txHomePage.Font.Color:=GetLinkColor;
   BorderStyle:=bsSizeable;
   txAppName.Caption:=AppName;
   txVersion.Caption:=Format(txVersion.Caption, [AppVersion]);
